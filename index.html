@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Proposal for Fuzzelle Blooms | Jetweb Labs</title>
+    
+    <!-- 1. Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 2. Fonts: Playfair Display (Floral/Elegant) & Inter (Clean) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- 3. Custom CSS -->
+    <style>
+        /* --- Brand Variables --- */
+        :root {
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Inter', sans-serif;
+            
+            /* Brand Colors derived from your photos */
+            --color-velvet-pink: #BE185D; /* Deep Pink */
+            --color-soft-pink: #FCE7F3; /* Light Background */
+            --color-text-dark: #374151;
+            --color-white: #FFFFFF;
+            --color-lavender: #E9D5FF;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: #FAFAFA;
+            color: var(--color-text-dark);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: var(--font-serif);
+        }
+
+        /* --- Proposal Sections --- */
+        .proposal-section {
+            padding: 5rem 1.5rem;
+            border-bottom: 1px solid #E5E7EB;
+        }
+
+        /* --- Visual Comparison (Chaos vs Order) --- */
+        .comparison-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            max-width: 1000px;
+            margin: 3rem auto;
+        }
+        @media (min-width: 768px) {
+            .comparison-container { grid-template-columns: 1fr 1fr; }
+        }
+
+        .state-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid #F3F4F6;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chat-bubble {
+            background: #E5E7EB;
+            padding: 0.75rem;
+            border-radius: 1rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.8rem;
+            width: fit-content;
+        }
+        .chat-bubble.right {
+            background: #F472B6;
+            color: white;
+            margin-left: auto;
+        }
+
+        /* --- Simulation Frame --- */
+        .sim-frame {
+            border: 8px solid #BE185D;
+            border-radius: 1rem;
+            box-shadow: 0 25px 50px -12px rgba(190, 24, 93, 0.25);
+            background: white;
+            height: 800px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sim-bar {
+            background: #FDF2F8;
+            padding: 0.75rem;
+            border-bottom: 1px solid #FBCFE8;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .sim-url {
+            flex: 1;
+            background: white;
+            border: 1px solid #FBCFE8;
+            border-radius: 0.5rem;
+            padding: 0.25rem 1rem;
+            font-size: 0.85rem;
+            color: #DB2777;
+            text-align: center;
+            font-family: monospace;
+        }
+
+        .sim-viewport {
+            flex: 1;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            background-color: #FFF;
+            position: relative;
+        }
+
+        /* --- Simulation UI Styles --- */
+        .bloom-nav {
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(5px);
+            z-index: 50;
+            border-bottom: 1px solid #FCE7F3;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .bloom-btn {
+            background-color: var(--color-velvet-pink);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            font-family: var(--font-sans);
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .bloom-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 6px -1px rgba(190, 24, 93, 0.3); }
+
+        .product-card {
+            border: 1px solid #F3F4F6;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            transition: all 0.3s;
+            background: white;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-color: var(--color-soft-pink);
+        }
+
+        /* --- Pricing Styles --- */
+        .pricing-card {
+            border: 1px solid #E5E7EB;
+            border-radius: 1rem;
+            padding: 2rem;
+            background: white;
+            transition: all 0.3s;
+        }
+        
+        .pricing-highlight {
+            border: 2px solid #BE185D;
+            background: #FDF2F8;
+            transform: scale(1.05);
+            box-shadow: 0 20px 25px -5px rgba(190, 24, 93, 0.1);
+            position: relative;
+        }
+        
+        .highlight-badge {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #BE185D;
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2);
+            white-space: nowrap;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 
+    ========================================
+    SECTION 1: HERO
+    ========================================
+    -->
+    <section class="proposal-section">
+        <div class="max-w-4xl mx-auto text-center">
+            <div class="mb-4 flex justify-center">
+                <span class="bg-pink-100 text-pink-800 px-4 py-1 rounded-full text-sm font-semibold tracking-wide uppercase">Proposal for Fuzzelle Blooms</div>
+            <h1 class="text-5xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">
+                Your flowers are <span class="italic text-pink-600">timeless</span>.<br>
+                Your website should be <span class="underline decoration-pink-300 decoration-4">seamless</span>.
+            </h1>
+            <p class="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
+                Hi Fuzzelle Blooms. We loved "The Pink Velvet Bloom." But relying on DMs to sell luxury handmade goods is a bottleneck. Let's build a digital studio that matches the elegance of your work.
+            </p>
+        </div>
+    </section>
+
+    <!-- 
+    ========================================
+    SECTION 2: THE PROBLEM (Chaos vs Order)
+    ========================================
+    -->
+    <section class="proposal-section bg-white">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">The "DM to Order" Bottleneck</h2>
+                <p class="text-gray-600">Manual orders limit your creativity. Automation frees you to create.</p>
+            </div>
+
+            <div class="comparison-container">
+                <!-- Current State -->
+                <div class="state-card opacity-75">
+                    <h3 class="text-xl font-bold mb-6 text-gray-500 flex items-center gap-2">
+                        <span class="text-2xl">❌</span> The Current Chaos
+                    </h3>
+                    <div class="flex flex-col gap-2 h-64 overflow-hidden relative">
+                        <div class="chat-bubble">Price for the velvet roses?</div>
+                        <div class="chat-bubble right">Hi! A bunch of 6 is ₹1200.</div>
+                        <div class="chat-bubble">Can I get them in blue?</div>
+                        <div class="chat-bubble right">Yes, customizing takes 2 days.</div>
+                        <div class="chat-bubble">Okay, how do I pay?</div>
+                        <div class="chat-bubble">Is this available?</div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-white to-transparent"></div>
+                        <div class="absolute bottom-4 left-0 right-0 text-center text-red-500 font-bold bg-red-50 p-2 rounded">
+                            Result: Endless chats, lost time.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Future State -->
+                <div class="state-card border-pink-200 shadow-lg">
+                    <h3 class="text-xl font-bold mb-6 text-pink-600 flex items-center gap-2">
+                        <span class="text-2xl">✅</span> Fuzzelle Blooms Digital
+                    </h3>
+                    <div class="h-64 flex flex-col items-center justify-center gap-4">
+                        <div class="w-full bg-green-50 border border-green-100 p-4 rounded-lg flex items-center gap-4">
+                            <div class="bg-green-500 text-white rounded-full w-8 h-8 flex items-center justify-center">✓</div>
+                            <div>
+                                <div class="font-bold text-gray-800">New Order #8012</div>
+                                <div class="text-sm text-gray-600">Velvet Rose Bouquet (Pink) • Paid</div>
+                            </div>
+                            <div class="ml-auto font-bold text-green-700">₹1,200</div>
+                        </div>
+                        <p class="text-sm text-gray-500 text-center px-8">
+                            Order received while you were sleeping. <br>Payment secured. Address captured.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 
+    ========================================
+    SECTION 3: THE SIMULATION
+    ========================================
+    -->
+    <section class="proposal-section bg-pink-50">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold mb-6">Introducing: <span class="text-pink-600">Fuzzelle Blooms Studio</span></h2>
+                <p class="text-gray-600 max-w-2xl mx-auto mb-8">
+                    This isn't a screenshot. It's a live code simulation. <strong>Interact with it below.</strong><br>
+                    Try customizing a bouquet or adding the "Blue Velvet" set to your cart.
+                </p>
+            </div>
+
+            <div class="sim-frame">
+                <div class="sim-bar">
+                    <div class="flex gap-2">
+                        <div class="w-3 h-3 rounded-full bg-red-400"></div>
+                        <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+                        <div class="w-3 h-3 rounded-full bg-green-400"></div>
+                    </div>
+                    <div class="sim-url">fuzzelleblooms.com</div>
+                </div>
+                
+                <!-- SIMULATION VIEWPORT -->
+                <div id="sim-viewport" class="sim-viewport">
+                    <!-- Content injected via JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 
+    ========================================
+    SECTION 4: PRICING
+    ========================================
+    -->
+    <section class="proposal-section bg-white">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4">The Investment</h2>
+                <p class="text-gray-600">Simple, transparent pricing to elevate your brand.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+                <!-- Plan 1 -->
+                <div class="pricing-card">
+                    <h3 class="text-xl font-bold text-gray-800">Starter</h3>
+                    <div class="mt-4 mb-6">
+                        <div class="text-3xl font-bold text-gray-900">₹1,999</div>
+                    </div>
+                    <p class="text-sm text-gray-500 mb-6">Digital Portfolio</p>
+                    <ul class="space-y-3 text-sm text-gray-600 mb-8">
+                        <li class="flex items-center gap-2">✓ 1-Page Gallery Website</li>
+                        <li class="flex items-center gap-2">✓ "Chat on WhatsApp" Buttons</li>
+                        <li class="flex items-center gap-2">✓ Social Media Links</li>
+                    </ul>
+                    <button onclick="alert('A great start! Let\'s discuss.')" class="w-full py-3 border border-gray-300 rounded-lg hover:bg-gray-50 font-semibold">Select Starter</button>
+                </div>
+
+                <!-- Plan 2 (Highlight) -->
+                <div class="pricing-card pricing-highlight">
+                    <div class="highlight-badge">RECOMMENDED FOR YOU</div>
+                    <h3 class="text-2xl font-bold text-pink-800">Pro E-commerce</h3>
+                    <div class="mt-4 mb-6">
+                        <div class="text-3xl font-bold text-gray-900">₹9,999</div>
+                    </div>
+                    <p class="text-sm text-pink-700 mb-6 font-medium">The Full Studio (Demo Above)</p>
+                    <ul class="space-y-3 text-sm text-gray-700 mb-8">
+                        <li class="flex items-center gap-2 font-bold text-pink-700">✓ Everything in Simulation</li>
+                        <li class="flex items-center gap-2">✓ Automated Checkout & Payments</li>
+                        <li class="flex items-center gap-2">✓ Custom Bouquet Builder</li>
+                        <li class="flex items-center gap-2">✓ Order Management Dashboard</li>
+                        <li class="flex items-center gap-2">✓ Custom Domain (fuzzelleblooms.com)</li>
+                    </ul>
+                    <button onclick="alert('Excellent choice, Sombarna! Let\'s build this.')" class="w-full py-4 bg-pink-700 text-white rounded-lg hover:bg-pink-800 font-bold shadow-lg">Get Pro E-commerce</button>
+                </div>
+
+                <!-- Plan 3 -->
+                <div class="pricing-card">
+                    <h3 class="text-xl font-bold text-gray-800">Growth Partner</h3>
+                    <div class="mt-4 mb-6">
+                        <div class="text-3xl font-bold text-gray-900">₹19,999</div>
+                    </div>
+                    <p class="text-sm text-gray-500 mb-6">Store + Marketing</p>
+                    <ul class="space-y-3 text-sm text-gray-600 mb-8">
+                        <li class="flex items-center gap-2">✓ Everything in Pro</li>
+                        <li class="flex items-center gap-2">✓ Instagram Shop Setup</li>
+                        <li class="flex items-center gap-2">✓ 5 Branded Content Templates</li>
+                        <li class="flex items-center gap-2">✓ Monthly Strategy Call</li>
+                    </ul>
+                    <button onclick="alert('Let\'s scale up!')" class="w-full py-3 border border-gray-300 rounded-lg hover:bg-gray-50 font-semibold">Select Growth</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 
+    ========================================
+    SECTION 5: CTA
+    ========================================
+    -->
+    <section class="proposal-section text-center bg-gray-900 text-white">
+        <h2 class="text-3xl font-bold mb-6 font-serif">Ready to bloom online?</h2>
+        <p class="text-gray-400 mb-8">Let's turn your followers into customers with a professional platform.</p>
+        <a href="#" class="inline-block bg-pink-600 text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-pink-500 transition-all shadow-lg">Book 15-Min Call</a>
+    </section>
+
+    <!-- 
+    ========================================
+    JAVASCRIPT: FLORAL STUDIO SIMULATION
+    ========================================
+    -->
+    <script>
+        // --- Data & State ---
+        const products = [
+            { id: 1, name: "Velvet Rose Bunch (Pink)", price: 1200, category: "classic", img: "https://placehold.co/300x300/BE185D/ffffff?text=Velvet+Roses" },
+            { id: 2, name: "Royal Blue Tulips", price: 1500, category: "premium", img: "https://placehold.co/300x300/1E3A8A/ffffff?text=Blue+Tulips" },
+            { id: 3, name: "Lavender Dreams", price: 999, category: "classic", img: "https://placehold.co/300x300/7C3AED/ffffff?text=Lavender" },
+            { id: 4, name: "The Pink Velvet Bloom", price: 2100, category: "signature", img: "https://placehold.co/300x300/DB2777/ffffff?text=Pink+Velvet+Bloom" },
+        ];
+
+        const state = {
+            view: 'home', // home, custom, cart, success
+            cart: [],
+            customOrder: {
+                flowerType: '',
+                color: '',
+                wrapping: ''
+            }
+        };
+
+        // --- Core Functions ---
+        
+        function formatPrice(p) { return '₹' + p.toLocaleString('en-IN'); }
+
+        function addToCart(product) {
+            state.cart.push(product);
+            render();
+            // Visual feedback
+            const btn = document.getElementById(`btn-${product.id}`);
+            if(btn) {
+                const originalText = btn.innerText;
+                btn.innerText = "Added!";
+                btn.classList.add('bg-green-600');
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.classList.remove('bg-green-600');
+                }, 1000);
+            }
+        }
+
+        function navigate(view) {
+            state.view = view;
+            render();
+        }
+
+        function submitCustomOrder() {
+            // Validate
+            const type = document.getElementById('c-type').value;
+            const color = document.getElementById('c-color').value;
+            
+            if(!type || !color) {
+                alert("Please select flower type and color.");
+                return;
+            }
+
+            // Add simulated custom item to cart
+            state.cart.push({
+                id: 999,
+                name: `Custom ${color} ${type}`,
+                price: 1800, // base price simulation
+                category: 'custom',
+                img: 'https://placehold.co/100x100/BE185D/ffffff?text=Custom+Order'
+            });
+            
+            navigate('cart');
+        }
+
+        function checkout() {
+            if(state.cart.length === 0) {
+                alert("Cart is empty!");
+                return;
+            }
+            state.cart = []; // Clear cart
+            state.view = 'success';
+            render();
+        }
+
+        // --- Rendering Logic ---
+
+        function render() {
+            const viewport = document.getElementById('sim-viewport');
+            const cartCount = state.cart.length;
+            
+            // 1. Navbar (Always visible)
+            let navHTML = `
+                <nav class="bloom-nav">
+                    <div class="font-serif text-2xl font-bold text-pink-700 cursor-pointer" onclick="navigate('home')">Fuzzelle Blooms</div>
+                    <div class="flex gap-4 items-center">
+                        <span class="text-sm font-medium cursor-pointer hover:text-pink-600" onclick="navigate('home')">Shop</span>
+                        <span class="text-sm font-medium cursor-pointer hover:text-pink-600" onclick="navigate('custom')">Custom Bouquet</span>
+                        <button class="bloom-btn flex items-center gap-2" onclick="navigate('cart')">
+                            <span>Cart</span>
+                             <span class="bg-white text-pink-700 text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">${cartCount}</span>
+                        </button>
+                    </div>
+                </nav>
+            `;
+
+            // 2. View Content
+            let contentHTML = '';
+
+            if (state.view === 'home') {
+                contentHTML = `
+                    <div class="relative h-80 bg-gray-100 flex items-center justify-center text-center px-4 bg-[url('https://placehold.co/1200x500/fce7f3/db2777?text=Handcrafted+Florals')] bg-cover bg-center">
+                        <div class="bg-white/90 p-8 rounded-xl backdrop-blur-sm shadow-lg max-w-md">
+                            <h1 class="text-3xl font-serif font-bold text-gray-800 mb-2">Modern Living Florals</h1>
+                            <p class="text-gray-600 mb-6">Handmade velvet flowers that last forever.</p>
+                            <button class="bg-pink-700 text-white px-8 py-3 rounded-full text-sm font-bold hover:bg-pink-800 transition" onclick="document.getElementById('shop-grid').scrollIntoView({behavior: 'smooth'})">Shop Collection</button>
+                        </div>
+                    </div>
+                    
+                    <div id="shop-grid" class="p-8 max-w-5xl mx-auto">
+                        <h2 class="text-2xl font-serif font-bold mb-8 text-center text-gray-800">Signature Collection</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                            ${products.map(p => `
+                                <div class="product-card group">
+                                    <div class="overflow-hidden">
+                                        <img src="${p.img}" class="w-full h-64 object-cover transition duration-500 group-hover:scale-110" alt="${p.name}">
+                                    </div>
+                                    <div class="p-6">
+                                        <div class="flex justify-between items-start mb-2">
+                                            <h3 class="font-serif font-bold text-gray-800 text-xl">${p.name}</h3>
+                                            <span class="bg-pink-50 text-pink-800 text-xs font-bold px-2 py-1 rounded uppercase tracking-wide">${p.category}</span>
+                                        </div>
+                                        <div class="flex justify-between items-center mt-6">
+                                            <span class="text-2xl font-bold text-gray-900">${formatPrice(p.price)}</span>
+                                            <button id="btn-${p.id}" class="bg-gray-900 text-white hover:bg-pink-600 px-6 py-2 rounded-full text-sm font-bold transition-colors" onclick='addToCart(${JSON.stringify(p)})'>Add to Cart</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } 
+            else if (state.view === 'custom') {
+                contentHTML = `
+                    <div class="p-8 max-w-2xl mx-auto">
+                        <h2 class="text-3xl font-serif font-bold mb-2 text-center">Design Your Bouquet</h2>
+                        <p class="text-center text-gray-500 mb-10">Create a unique arrangement that matches your space perfectly.</p>
+                        
+                        <div class="bg-white p-8 rounded-2xl shadow-lg border border-pink-100">
+                            <div class="grid gap-8">
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-700 mb-3">1. Select Flower Type</label>
+                                    <select id="c-type" class="w-full border-gray-200 bg-gray-50 p-4 rounded-lg focus:ring-2 focus:ring-pink-500 outline-none transition">
+                                        <option value="">Choose type...</option>
+                                        <option value="Velvet Roses">Velvet Roses</option>
+                                        <option value="Tulips">Tulips</option>
+                                        <option value="Lilies">Lilies</option>
+                                        <option value="Mixed Bunch">Mixed Bunch</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-700 mb-3">2. Choose Color Theme</label>
+                                    <div class="grid grid-cols-3 gap-4">
+                                        <button class="border p-3 rounded-lg hover:border-pink-500 hover:bg-pink-50 focus:ring-2 ring-pink-500" onclick="document.getElementById('c-color').value='Pink'">Pink</button>
+                                        <button class="border p-3 rounded-lg hover:border-blue-500 hover:bg-blue-50 focus:ring-2 ring-blue-500" onclick="document.getElementById('c-color').value='Blue'">Blue</button>
+                                        <button class="border p-3 rounded-lg hover:border-purple-500 hover:bg-purple-50 focus:ring-2 ring-purple-500" onclick="document.getElementById('c-color').value='Purple'">Purple</button>
+                                    </div>
+                                    <input type="hidden" id="c-color">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-700 mb-3">3. Special Instructions</label>
+                                    <textarea class="w-full border-gray-200 bg-gray-50 p-4 rounded-lg h-32 resize-none" placeholder="E.g., Add white baby breath fillers..."></textarea>
+                                </div>
+                                
+                                <div class="bg-pink-50 p-4 rounded-lg text-sm text-pink-800 flex justify-between items-center">
+                                    <span>Base Custom Price:</span>
+                                    <span class="font-bold text-lg">₹1,800</span>
+                                </div>
+                                <button onclick="submitCustomOrder()" class="w-full bg-pink-700 text-white font-bold py-4 rounded-lg hover:bg-pink-800 shadow-lg transition transform hover:-translate-y-1">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            else if (state.view === 'cart') {
+                const total = state.cart.reduce((sum, item) => sum + item.price, 0);
+                
+                contentHTML = `
+                    <div class="p-8 max-w-2xl mx-auto">
+                        <h2 class="text-2xl font-serif font-bold mb-8">Your Cart</h2>
+                        ${state.cart.length === 0 ? `
+                            <div class="text-center py-16 bg-white rounded-xl border border-dashed border-gray-300">
+                                <div class="text-4xl mb-4">🌸</div>
+                                <p class="text-gray-500 mb-6">Your cart needs some flowers.</p>
+                                <button class="text-pink-600 font-bold hover:underline" onclick="navigate('home')">Browse Collection</button>
+                            </div>
+                        ` : `
+                            <div class="bg-white rounded-xl shadow-sm overflow-hidden mb-8 border border-gray-100">
+                                ${state.cart.map((item, index) => `
+                                    <div class="flex items-center gap-6 p-6 border-b border-gray-100 last:border-0">
+                                        <img src="${item.img}" class="w-20 h-20 rounded-lg object-cover bg-gray-50">
+                                        <div class="flex-1">
+                                            <div class="font-bold text-gray-800 text-lg">${item.name}</div>
+                                            <div class="text-sm text-gray-500 capitalize">${item.category}</div>
+                                        </div>
+                                        <div class="font-bold text-gray-900 text-lg">${formatPrice(item.price)}</div>
+                                    </div>
+                                `).join('')}
+                                <div class="p-6 bg-gray-50 flex justify-between items-center">
+                                    <span class="font-bold text-xl text-gray-700">Total</span>
+                                    <span class="font-bold text-3xl text-pink-700">${formatPrice(total)}</span>
+                                </div>
+                            </div>
+                            <button onclick="checkout()" class="w-full bg-gray-900 text-white font-bold py-4 rounded-lg hover:bg-black shadow-xl transition">Proceed to Checkout</button>
+                        `}
+                    </div>
+                `;
+            }
+            else if (state.view === 'success') {
+                contentHTML = `
+                    <div class="flex flex-col items-center justify-center h-full p-8 text-center bg-white">
+                        <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center text-4xl mb-6 animate-bounce">✨</div>
+                        <h2 class="text-3xl font-serif font-bold text-gray-800 mb-4">Order Placed!</h2>
+                        <p class="text-gray-600 max-w-md mb-8 text-lg">Thank you, Sombarna! In a real scenario, you would receive an instant notification, payment, and shipping details right now.</p>
+                        <button onclick="navigate('home')" class="bg-pink-600 text-white px-8 py-3 rounded-full font-bold hover:bg-pink-700">Back to Shop</button>
+                    </div>
+                `;
+            }
+
+            viewport.innerHTML = navHTML + contentHTML;
+        }
+
+        // Init
+        render();
+
+    </script>
+</body>
+</html>
